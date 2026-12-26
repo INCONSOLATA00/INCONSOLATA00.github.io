@@ -1,0 +1,46 @@
+name: Update page
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 10 * * *" # once a day, early morning
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions: {} # nothing by default; each job gets only what is listed below
+
+concurrency:
+  group: page
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # read this repository, change nothing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and safety check
+        run: node scripts/build.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # temporary, made by GitHub for this run
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # put the finished page online
+      id-token: write # prove to GitHub Pages that it came from this job
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

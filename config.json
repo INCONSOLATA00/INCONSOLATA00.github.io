@@ -1,0 +1,15 @@
+{
+  "login": "INCONSOLATA00",
+  "tagline": "Front-end projects, scripting, and a move toward security.",
+  "skills": {
+    "known": ["JavaScript", "HTML", "CSS", "Python", "Bash"],
+    "next": ["Node.js", "Three.js"]
+  },
+  "featured": [
+    { "repo": "mar4-sitecom", "text": "A multi-page business site with an image gallery.", "live": true },
+    { "repo": "etch-a-sketch", "text": "A drawing pad that runs in the browser.", "live": true },
+    { "repo": "rock-paper-scissors", "text": "The classic game against the computer.", "live": true },
+    { "repo": "generic-landing", "text": "My first project: a landing page in HTML and CSS.", "live": true }
+  ],
+  "hidden": ["INCONSOLATA00", "INCONSOLATA00.github.io"]
+}
