@@ -82,7 +82,7 @@ function activity() {
   if (!cal) {
     published.push('Activity graph: not published this time (the public calendar could not be read)');
     console.log('::warning title=Activity graph::Skipped this time; the page links to the profile instead');
-    return `<p>The activity graph is on <a href="https://github.com/${LOGIN}">my GitHub profile</a>.</p>`;
+    return `<p>Activity graph: <a href="https://github.com/${LOGIN}">GitHub profile</a></p>`;
   }
   const { days } = cal;
   const weekCount = Math.max(...days.map((d) => d.week)) + 1;
@@ -112,12 +112,50 @@ ${last ? `<div><dt>last active</dt><dd>${day(last.date)}</dd></div>` : ''}
 `;
 }
 
+function now() {
+  const n = cfg.now;
+  if (!n) return '';
+  if (!Number.isInteger(n.at) || n.at < 1 || n.at > n.steps.length) throw new Error('config.json: now.at must match one of the steps');
+  published.push(`Current work: "${n.title}" | "${n.text}" | step ${n.at} of ${n.steps.length}: ${n.steps[n.at - 1]} | as of ${n.asOf}`);
+  const steps = n.steps.map((s, i) => {
+    const [state, mark, word] = i + 1 < n.at ? ['done', '✓', 'done'] : i + 1 === n.at ? ['here', '✱', 'in progress'] : ['ahead', '○', 'next'];
+    return `<li class="${state}"${state === 'here' ? ' aria-current="step"' : ''}><span aria-hidden="true">${mark}</span> ${esc(s)}<span class="sr">, ${word}</span></li>`;
+  }).join('');
+  return `<h2>In progress</h2>
+<div class="now"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
+<ul class="steps">${steps}</ul>
+<p class="note">Status as of ${day(n.asOf)}</p></div>
+`;
+}
+
+function implemented() {
+  const m = cfg.implemented;
+  if (!m?.items?.length) return '';
+  published.push(`Implemented: ${m.basis} | ${m.asOf}`);
+  for (const d of m.items) published.push(`Implemented: "${d.text}" | "${d.detail}"`);
+  return `<div class="done-banner"><h3>Implemented</h3><ul>
+${m.items.map((d) => `<li><b><span aria-hidden="true">✓</span> ${esc(d.text)}</b><span>${esc(d.detail)}</span></li>`).join('\n')}
+</ul><p class="note">${esc(m.basis)} · ${esc(m.asOf)}</p></div>
+`;
+}
+
+function status() {
+  const inner = now() + implemented();
+  return inner && `<section id="status"><div class="wrap">${inner}</div></section>\n`;
+}
+
+const made = (n) => {
+  const t = cfg.made?.[n];
+  if (t) published.push(`Made: ${n} | "${t}"`);
+  return t ? `<span class="made">${esc(t)}</span>` : '';
+};
+
 function card(f) {
   const r = byName.get(f.repo);
   if (!r) return '';
   const lang = r.primaryLanguage?.name;
   published.push(`Project: ${f.repo} | "${f.text}" | ${lang ?? 'no language'} | ${repoUrl(f.repo)}${f.live ? ` | ${liveUrl(f.repo)}` : ''}`);
-  return `<article class="card"><h3>${esc(f.repo)}</h3>${lang ? `<span class="lang">${esc(lang)}</span>` : ''}<p>${esc(f.text)}</p>
+  return `<article class="card"><h3>${esc(f.repo)}</h3>${lang ? `<span class="lang">${esc(lang)}</span>` : ''}<p>${esc(f.text)}</p>${made(f.repo)}
 <div class="links">${f.live ? `<a href="${liveUrl(f.repo)}">Open it</a>` : ''}<a href="${repoUrl(f.repo)}">Code on GitHub</a></div></article>`;
 }
 
@@ -126,7 +164,7 @@ const shown = new Set(cfg.featured.map((f) => f.repo));
 const rest = repos.filter((r) => !shown.has(r.name) && !r.isArchived).map((r) => {
   const bits = [r.primaryLanguage?.name, r.description].filter(Boolean);
   published.push(`Project: ${r.name} | ${bits.join(' | ') || 'no details'} | ${repoUrl(r.name)}`);
-  return `<li><a href="${repoUrl(r.name)}">${esc(r.name)}</a>${bits.length ? `<span>${esc(bits.join(' · '))}</span>` : ''}</li>`;
+  return `<li><a href="${repoUrl(r.name)}">${esc(r.name)}</a>${bits.length ? `<span>${esc(bits.join(' · '))}</span>` : ''}${made(r.name)}</li>`;
 }).join('\n');
 published.push(`Skills: ${cfg.skills.known.join(', ')} | next: ${cfg.skills.next.join(', ')}`);
 const stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
@@ -146,25 +184,25 @@ const html = `<!doctype html>
 <body>
 <header class="top"><div class="wrap">
 <a class="mark" href="./"><img src="emblem.svg" width="32" height="32" alt="">${esc(LOGIN)}</a>
-<nav aria-label="Main"><a href="#activity">Activity</a><a href="#projects">Projects</a><a href="#skills">Skills</a></nav>
+<nav aria-label="Main">${cfg.now || cfg.implemented ? '<a href="#status">Status</a>' : ''}<a href="#activity">Activity</a><a href="#projects">Builds</a><a href="#skills">Stack</a></nav>
 </div></header>
 <main>
 <div class="wrap"><div class="hero"><div class="hero-in">
 <h1>${esc(LOGIN)}</h1>
 <p class="tag">${esc(cfg.tagline)}</p>
-<a class="btn" href="https://github.com/${LOGIN}">See my GitHub profile</a>
+<a class="btn" href="https://github.com/${LOGIN}">GitHub profile</a>
 </div></div></div>
-<section id="activity"><div class="wrap"><h2>Activity</h2>
+${status()}<section id="activity"><div class="wrap"><h2>Activity</h2>
 ${activity()}
 </div></section>
-<section id="projects"><div class="wrap"><h2>Projects</h2>
+<section id="projects"><div class="wrap"><h2>Builds</h2>
 <div class="cards">
 ${featured}
 </div>
 ${rest ? `<ul class="more">\n${rest}\n</ul>` : ''}
 </div></section>
-<section id="skills"><div class="wrap"><h2>Skills</h2>
-<div class="skills"><div><h3>I use</h3><p>${esc(cfg.skills.known.join(', '))}</p></div><div><h3>Learning next</h3><p>${esc(cfg.skills.next.join(', '))}</p></div></div>
+<section id="skills"><div class="wrap"><h2>Stack</h2>
+<div class="skills"><div><h3>In use</h3><p>${esc(cfg.skills.known.join(', '))}</p></div><div><h3>Next</h3><p>${esc(cfg.skills.next.join(', '))}</p></div></div>
 </div></section>
 </main>
 <footer><div class="wrap">
