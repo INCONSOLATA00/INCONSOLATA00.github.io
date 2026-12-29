@@ -3,22 +3,11 @@
   "tagline": "Front-end builds, scripting and security practice.",
   "now": {
     "title": "Authorship viability study",
-    "text": "Frameworks and tooling under review.",
     "steps": ["Scope set", "Methods review", "Controlled test", "Outcome"],
     "at": 2,
     "asOf": "2026-12-28"
   },
-  "implemented": {
-    "basis": "Informed by CIS Controls",
-    "asOf": "December 2026",
-    "items": [
-      { "text": "Signed records", "detail": "entries verified by signature" },
-      { "text": "Access by approval", "detail": "sign-in confirmed at time of use" },
-      { "text": "System hardening", "detail": "configuration applied and checked" },
-      { "text": "Maintenance", "detail": "software versions confirmed" },
-      { "text": "Release checks", "detail": "automated on each publish" }
-    ]
-  },
+  "basis": "Informed by CIS",
   "made": {
     "mar4-sitecom": "Hand-coded, Jan to Feb 2024, 94 commits",
     "etch-a-sketch": "Hand-coded, Nov to Dec 2023, 46 commits",
