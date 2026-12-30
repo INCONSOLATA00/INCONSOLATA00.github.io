@@ -59,6 +59,8 @@ h2 { font: 600 26px/1.2 var(--sans); margin-bottom: 24px; }
 .steps li { border-top: 6px solid var(--l0); color: var(--soft); padding-top: 10px; }
 .steps .done { border-color: var(--l2); }
 .steps .here { border-color: var(--red); color: var(--red-text); font-weight: 600; }
+.work + .work { margin-top: 32px; }
+.items { color: var(--soft); font: 14px/1.5 var(--mono); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .made { font: 14px/1.5 var(--mono); color: var(--text); }
 

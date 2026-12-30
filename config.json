@@ -1,12 +1,29 @@
 {
   "login": "INCONSOLATA00",
   "tagline": "Front-end builds, scripting and security practice.",
-  "now": {
-    "title": "Authorship viability study",
-    "steps": ["Scope set", "Methods review", "Controlled test", "Outcome"],
-    "at": 2,
-    "asOf": "2026-12-28"
-  },
+  "now": [
+    {
+      "title": "Agentic workflows",
+      "steps": ["Design", "Prototype", "Evaluation", "Release"],
+      "at": 1,
+      "asOf": "2026-12-30",
+      "items": ["Role outline, draft"]
+    },
+    {
+      "title": "Context management",
+      "steps": ["Method", "Baseline", "Comparison", "Outcome"],
+      "at": 1,
+      "asOf": "2026-12-30",
+      "items": ["Evaluation method, draft"]
+    },
+    {
+      "title": "Authorship review method",
+      "steps": ["Definition", "Options review", "Method draft", "Method set"],
+      "at": 5,
+      "asOf": "2026-12-30",
+      "items": ["Review method"]
+    }
+  ],
   "basis": "Informed by CIS",
   "made": {
     "mar4-sitecom": "Hand-coded, Jan to Feb 2024, 94 commits",

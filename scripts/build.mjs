@@ -112,19 +112,26 @@ ${last ? `<div><dt>last active</dt><dd>${day(last.date)}</dd></div>` : ''}
 `;
 }
 
-function status() {
-  const n = cfg.now;
-  if (!n) return '';
-  if (!Number.isInteger(n.at) || n.at < 1 || n.at > n.steps.length) throw new Error('config.json: now.at must match one of the steps');
-  published.push(`Current work: "${n.title}" | step ${n.at} of ${n.steps.length}: ${n.steps[n.at - 1]} | as of ${n.asOf}`);
-  if (cfg.basis) published.push(`Basis: "${cfg.basis}"`);
+function row(n) {
+  if (!Number.isInteger(n.at) || n.at < 1 || n.at > n.steps.length + 1) throw new Error(`config.json: "at" for ${n.title} must match a step, or be one more than the last step when finished`);
+  const items = n.items ?? [];
+  published.push(`Current work: "${n.title}" | ${n.at > n.steps.length ? 'finished' : `step ${n.at} of ${n.steps.length}: ${n.steps[n.at - 1]}`} | as of ${n.asOf}${items.length ? ` | ${items.join(' | ')}` : ''}`);
   const steps = n.steps.map((s, i) => {
     const [state, word] = i + 1 < n.at ? ['done', 'done'] : i + 1 === n.at ? ['here', 'in progress'] : ['ahead', 'next'];
     return `<li class="${state}"${state === 'here' ? ' aria-current="step"' : ''}>${esc(s)}<span class="sr">, ${word}</span></li>`;
   }).join('');
-  return `<section id="status"><div class="wrap"><h2>Status</h2>
-<div class="now"><h3>${esc(n.title)}</h3><span>${day(n.asOf)}</span></div>
+  return `<div class="work"><div class="now"><h3>${esc(n.title)}</h3><span>${n.at > n.steps.length ? 'Completed ' : ''}${day(n.asOf)}</span></div>
 <ol class="steps">${steps}</ol>
+${items.length ? `<p class="items">Deliverable: ${items.map(esc).join(' · ')}</p>` : ''}</div>`;
+}
+
+function status() {
+  const list = cfg.now ?? [];
+  if (!list.length) return '';
+  const rows = list.map(row).join('\n');
+  if (cfg.basis) published.push(`Basis: "${cfg.basis}"`);
+  return `<section id="status"><div class="wrap"><h2>Status</h2>
+${rows}
 ${cfg.basis ? `<p class="note">${esc(cfg.basis)}</p>` : ''}</div></section>
 `;
 }
@@ -169,7 +176,7 @@ const html = `<!doctype html>
 <body>
 <header class="top"><div class="wrap">
 <a class="mark" href="./"><img src="emblem.svg" width="32" height="32" alt="">${esc(LOGIN)}</a>
-<nav aria-label="Main">${cfg.now ? '<a href="#status">Status</a>' : ''}<a href="#activity">Activity</a><a href="#projects">Builds</a><a href="#skills">Stack</a></nav>
+<nav aria-label="Main">${cfg.now?.length ? '<a href="#status">Status</a>' : ''}<a href="#activity">Activity</a><a href="#projects">Builds</a><a href="#skills">Stack</a></nav>
 </div></header>
 <main>
 <div class="wrap"><div class="hero"><div class="hero-in">
