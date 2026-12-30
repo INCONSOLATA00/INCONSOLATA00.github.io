@@ -3,14 +3,14 @@
   "tagline": "Front-end builds, scripting and security practice.",
   "now": [
     {
-      "title": "Agentic workflows",
+      "title": "Enterprise Agent Harness",
       "steps": ["Design", "Prototype", "Evaluation", "Release"],
       "at": 1,
       "asOf": "2026-12-30",
       "items": ["Role outline, draft"]
     },
     {
-      "title": "Context management",
+      "title": "Context heuristics",
       "steps": ["Method", "Baseline", "Comparison", "Outcome"],
       "at": 1,
       "asOf": "2026-12-30",
@@ -34,7 +34,7 @@
   },
   "skills": {
     "known": ["JavaScript", "HTML", "CSS", "Python", "Bash"],
-    "next": ["Node.js", "Three.js"]
+    "next": ["Node.js", "Three.js", "Git"]
   },
   "featured": [
     { "repo": "mar4-sitecom", "text": "A multi-page business site with an image gallery.", "live": true },
